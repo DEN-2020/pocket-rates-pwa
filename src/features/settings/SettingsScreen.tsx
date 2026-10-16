@@ -5,14 +5,13 @@ import {
   saveThemePreference,
   type ThemePreference
 } from '../../app/theme';
+import { useI18n, type Locale } from '../../shared/i18n';
 
-const themes: readonly { id: ThemePreference; label: string; description: string }[] = [
-  { id: 'system', label: 'System', description: 'Follow the phone theme' },
-  { id: 'dark', label: 'Dark', description: 'Always use dark mode' },
-  { id: 'light', label: 'Light', description: 'Always use light mode' }
-];
+const themeIds: readonly ThemePreference[] = ['system', 'dark', 'light'];
+const localeIds: readonly Locale[] = ['ru', 'en'];
 
 export function SettingsScreen() {
+  const { locale, setLocale, t } = useI18n();
   const [theme, setTheme] = useState<ThemePreference>(() => readThemePreference());
   const [online, setOnline] = useState(() => navigator.onLine);
 
@@ -41,78 +40,106 @@ export function SettingsScreen() {
       <header className="topbar">
         <div>
           <small>Pocket Rates</small>
-          <h1>Settings</h1>
+          <h1>{t.settings.title}</h1>
         </div>
       </header>
 
       <section className="settings-card">
         <div className="settings-section-heading">
-          <small>Appearance</small>
-          <strong>Theme</strong>
+          <small>{t.settings.appearanceSmall}</small>
+          <strong>{t.settings.themeHeading}</strong>
         </div>
 
         <div className="theme-options">
-          {themes.map((option) => (
-            <button
-              type="button"
-              key={option.id}
-              className={theme === option.id ? 'is-selected' : ''}
-              aria-pressed={theme === option.id}
-              onClick={() => chooseTheme(option.id)}
-            >
-              <span>{option.label}</span>
-              <small>{option.description}</small>
-            </button>
-          ))}
+          {themeIds.map((id) => {
+            const option = t.settings.themes[id];
+            return (
+              <button
+                type="button"
+                key={id}
+                className={theme === id ? 'is-selected' : ''}
+                aria-pressed={theme === id}
+                onClick={() => chooseTheme(id)}
+              >
+                <span>{option.label}</span>
+                <small>{option.description}</small>
+              </button>
+            );
+          })}
         </div>
       </section>
 
       <section className="settings-card">
         <div className="settings-section-heading">
-          <small>Status</small>
-          <strong>Local-first app</strong>
+          <small>{t.settings.languageSmall}</small>
+          <strong>{t.settings.languageHeading}</strong>
+        </div>
+
+        <div className="theme-options language-options">
+          {localeIds.map((id) => {
+            const option = t.settings.languages[id];
+            return (
+              <button
+                type="button"
+                key={id}
+                className={locale === id ? 'is-selected' : ''}
+                aria-pressed={locale === id}
+                onClick={() => setLocale(id)}
+              >
+                <span>{option.label}</span>
+                <small>{option.description}</small>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="settings-card">
+        <div className="settings-section-heading">
+          <small>{t.settings.statusSmall}</small>
+          <strong>{t.settings.statusHeading}</strong>
         </div>
 
         <dl className="settings-list">
           <div>
-            <dt>Connection</dt>
-            <dd>{online ? 'Online' : 'Offline'}</dd>
+            <dt>{t.settings.connectionLabel}</dt>
+            <dd>{online ? t.settings.online : t.settings.offline}</dd>
           </div>
           <div>
-            <dt>Preferences</dt>
-            <dd>Stored on this device</dd>
+            <dt>{t.settings.preferencesLabel}</dt>
+            <dd>{t.settings.preferencesValue}</dd>
           </div>
           <div>
-            <dt>Rates</dt>
-            <dd>Cached for offline fallback</dd>
+            <dt>{t.settings.ratesLabel}</dt>
+            <dd>{t.settings.ratesValue}</dd>
           </div>
           <div>
-            <dt>Backend</dt>
-            <dd>Not required for MVP</dd>
+            <dt>{t.settings.cachePolicyLabel}</dt>
+            <dd>{t.settings.cachePolicyValue}</dd>
           </div>
         </dl>
       </section>
 
       <section className="settings-card">
         <div className="settings-section-heading">
-          <small>Data</small>
-          <strong>Sources</strong>
+          <small>{t.settings.dataSmall}</small>
+          <strong>{t.settings.sourcesHeading}</strong>
         </div>
 
         <div className="source-links">
           <a href="https://frankfurter.dev/" target="_blank" rel="noreferrer">
-            <span>Fiat reference rates</span>
+            <span>{t.settings.fiatSourceDesc}</span>
             <strong>Frankfurter</strong>
           </a>
           <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">
-            <span>Crypto pilot prices</span>
+            <span>{t.settings.cryptoSourceDesc}</span>
             <strong>Powered by CoinGecko</strong>
           </a>
         </div>
       </section>
 
       <p className="settings-note">
-        Pocket Rates keeps calculator inputs and preferences local. Rates are informational reference data, not executable trading quotes. Crypto uses CoinGecko's keyless API only for the current pilot and can be rate-limited.
+        {t.settings.note}
       </p>
     </main>
   );

@@ -17,6 +17,19 @@ export class FrankfurterProvider implements FiatRateProvider {
   async getLatest(base: string, quotes: readonly string[], signal?: AbortSignal): Promise<QuoteSnapshot> {
     const wanted = [...new Set(quotes.filter((code) => code !== base))];
 
+    if (wanted.length === 0) {
+      return {
+        reference: base.toUpperCase(),
+        rates: {},
+        source: this.id,
+        domain: 'fiat',
+        quoteType: 'reference',
+        sourceDate: new Date().toISOString().slice(0, 10),
+        fetchedAt: new Date().toISOString(),
+        stale: false
+      };
+    }
+
     const url = new URL(this.endpoint);
     url.searchParams.set('base', base.toLowerCase());
     url.searchParams.set('quotes', wanted.map((code) => code.toLowerCase()).join(','));
@@ -32,17 +45,25 @@ export class FrankfurterProvider implements FiatRateProvider {
     let sourceDate = '';
 
     for (const row of rows) {
-      rates[row.quote.toUpperCase()] = String(row.rate);
-      if (row.date > sourceDate) sourceDate = row.date;
+      if (typeof row.rate === 'number' && row.rate > 0) {
+        rates[row.quote.toUpperCase()] = String(row.rate);
+        if (row.date > sourceDate) sourceDate = row.date;
+      }
+    }
+
+    if (Object.keys(rates).length === 0) {
+      throw new ProviderError('Frankfurter returned no valid fiat rates.', this.id);
     }
 
     return {
       reference: base.toUpperCase(),
       rates,
       source: this.id,
-      quoteType: 'blended',
+      domain: 'fiat',
+      quoteType: 'reference',
       sourceDate,
-      fetchedAt: new Date().toISOString()
+      fetchedAt: new Date().toISOString(),
+      stale: false
     };
   }
 
@@ -67,7 +88,7 @@ export class FrankfurterProvider implements FiatRateProvider {
     const expectedQuote = request.quote.toUpperCase();
 
     const points = rows
-      .filter((row) => row.quote.toUpperCase() === expectedQuote)
+      .filter((row) => row.quote.toUpperCase() === expectedQuote && typeof row.rate === 'number' && row.rate > 0)
       .map((row) => ({
         date: row.date,
         value: String(row.rate)
@@ -78,7 +99,7 @@ export class FrankfurterProvider implements FiatRateProvider {
       base: request.base.toUpperCase(),
       quote: expectedQuote,
       source: this.id,
-      quoteType: 'blended',
+      quoteType: 'reference',
       grouping: request.grouping ?? 'day',
       requestedFrom: request.from,
       requestedTo: request.to,

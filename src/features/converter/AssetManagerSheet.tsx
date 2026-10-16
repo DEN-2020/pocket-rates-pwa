@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { assetCatalog } from '../../domain/assets/catalog';
 import type { Asset } from '../../domain/assets/types';
+import { getAssetDisplayName, matchesAssetQuery, useI18n } from '../../shared/i18n';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -24,24 +25,27 @@ export function AssetManagerSheet({
   onRemove,
   onMove
 }: AssetManagerSheetProps) {
+  const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const selectedIds = useMemo(
     () => new Set(selectedAssets.map((asset) => asset.id)),
     [selectedAssets]
   );
 
-  const normalizedQuery = query.trim().toLowerCase();
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const available = useMemo(() => {
     return assetCatalog.filter((asset) => {
       if (selectedIds.has(asset.id)) return false;
-      if (!normalizedQuery) return true;
-
-      return (
-        asset.code.toLowerCase().includes(normalizedQuery) ||
-        asset.name.toLowerCase().includes(normalizedQuery)
-      );
+      return matchesAssetQuery(asset, query);
     });
-  }, [normalizedQuery, selectedIds]);
+  }, [query, selectedIds]);
 
   return (
     <div
@@ -54,21 +58,21 @@ export function AssetManagerSheet({
       <section className="asset-sheet" role="dialog" aria-modal="true" aria-labelledby="asset-sheet-title">
         <header className="sheet-header">
           <div>
-            <small>Manage</small>
-            <h2 id="asset-sheet-title">Currencies</h2>
+            <small>{t.converter.manager.subtitle}</small>
+            <h2 id="asset-sheet-title">{t.converter.manager.title}</h2>
           </div>
-          <button className="icon-button" type="button" onClick={onClose} aria-label="Close currency manager">
+          <button className="icon-button" type="button" onClick={onClose} aria-label={t.converter.manager.closeAria}>
             <CloseIcon />
           </button>
         </header>
 
-        <div className="selected-assets" aria-label="Selected currencies">
+        <div className="selected-assets" aria-label={t.converter.manager.selectedAria}>
           {selectedAssets.map((asset, index) => (
             <div className="selected-asset-row" key={asset.id}>
               <span className="flag" aria-hidden="true">{asset.flag}</span>
               <span className="asset-label">
                 <strong>{asset.code}</strong>
-                <small>{asset.name}</small>
+                <small>{getAssetDisplayName(asset, locale)}</small>
               </span>
 
               <div className="asset-actions">
@@ -77,7 +81,7 @@ export function AssetManagerSheet({
                   className="mini-button"
                   onClick={() => onMove(asset.id, -1)}
                   disabled={index === 0}
-                  aria-label={`Move ${asset.code} up`}
+                  aria-label={t.converter.manager.moveUpAria(asset.code)}
                 >
                   <ChevronUpIcon />
                 </button>
@@ -86,7 +90,7 @@ export function AssetManagerSheet({
                   className="mini-button"
                   onClick={() => onMove(asset.id, 1)}
                   disabled={index === selectedAssets.length - 1}
-                  aria-label={`Move ${asset.code} down`}
+                  aria-label={t.converter.manager.moveDownAria(asset.code)}
                 >
                   <ChevronDownIcon />
                 </button>
@@ -95,7 +99,7 @@ export function AssetManagerSheet({
                   className="mini-button danger-button"
                   onClick={() => onRemove(asset.id)}
                   disabled={selectedAssets.length <= 2}
-                  aria-label={`Remove ${asset.code}`}
+                  aria-label={t.converter.manager.removeAria(asset.code)}
                 >
                   <TrashIcon />
                 </button>
@@ -105,17 +109,17 @@ export function AssetManagerSheet({
         </div>
 
         <label className="search-field">
-          <span className="sr-only">Search currencies</span>
+          <span className="sr-only">{t.converter.manager.searchLabel}</span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search currency"
+            placeholder={t.converter.manager.searchPlaceholder}
             autoComplete="off"
             inputMode="search"
           />
         </label>
 
-        <div className="available-assets" aria-label="Available currencies">
+        <div className="available-assets" aria-label={t.converter.manager.availableAria}>
           {available.map((asset) => (
             <button
               className="available-asset-row"
@@ -126,13 +130,13 @@ export function AssetManagerSheet({
               <span className="flag" aria-hidden="true">{asset.flag}</span>
               <span className="asset-label">
                 <strong>{asset.code}</strong>
-                <small>{asset.name}</small>
+                <small>{getAssetDisplayName(asset, locale)}</small>
               </span>
               <span className="add-glyph" aria-hidden="true"><PlusIcon /></span>
             </button>
           ))}
 
-          {available.length === 0 && <p className="empty-state">No matching currencies.</p>}
+          {available.length === 0 && <p className="empty-state">{t.converter.manager.emptyState}</p>}
         </div>
       </section>
     </div>

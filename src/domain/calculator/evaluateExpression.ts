@@ -1,5 +1,7 @@
 import Decimal from 'decimal.js-light';
 
+Decimal.set({ precision: 28, toExpNeg: -40, toExpPos: 40 });
+
 export const MAX_EXPRESSION_LENGTH = 160;
 export const MAX_NESTING_DEPTH = 16;
 
@@ -72,6 +74,22 @@ function tokenize(input: string): Token[] {
           }
           index += 1;
           continue;
+        }
+        if ((current === 'e' || current === 'E') && digits > 0) {
+          index += 1;
+          const signChar = source.charAt(index);
+          if (signChar === '+' || signChar === '-') {
+            index += 1;
+          }
+          let expDigits = 0;
+          while (index < source.length && isDigit(source.charAt(index))) {
+            expDigits += 1;
+            index += 1;
+          }
+          if (expDigits === 0) {
+            throw new CalculatorError('MALFORMED_NUMBER', 'Exponent is missing digits.', index);
+          }
+          break;
         }
         break;
       }

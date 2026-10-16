@@ -4,9 +4,10 @@ import type { HistoricalPoint } from '../../domain/history/types';
 
 interface RateChartProps {
   points: readonly HistoricalPoint[];
+  ariaLabel?: string;
 }
 
-export default function RateChart({ points }: RateChartProps) {
+export default function RateChart({ points, ariaLabel = 'Historical exchange rate chart' }: RateChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -62,5 +63,5 @@ export default function RateChart({ points }: RateChartProps) {
     return () => chart.remove();
   }, [points]);
 
-  return <div className="rate-chart" ref={containerRef} aria-label="Historical exchange rate chart" />;
+  return <div className="rate-chart" ref={containerRef} aria-label={ariaLabel} />;
 }

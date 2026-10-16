@@ -1,34 +1,50 @@
-# Pocket Rates PWA
+# Pocket Rates — PWA & Android Currency/Crypto Converter
 
-Working technical name for a mobile-first fiat/crypto converter PWA.
+Mobile-first fiat and crypto currency converter built with React, TypeScript, Vite, `decimal.js-light`, Workbox PWA, and Capacitor 8 for Android (`com.den2020.pocketrates`).
 
-Status: foundation phase. Brand/name are not final.
+Main flow: **open -> enter or calculate an amount in any row -> all selected currencies update instantly**.
 
-Main flow: **open -> enter/calculate an amount in any currency -> selected currencies update instantly**.
-
-## Read first
-- `docs/ARCHITECTURE_PLAN.md`
-- `docs/DECISIONS.md`
-- `docs/DATA_PROVIDERS.md`
-- `AGENTS.md`
+## Documentation
+- [`docs/ARCHITECTURE_PLAN.md`](docs/ARCHITECTURE_PLAN.md) — product & technical architecture
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architecture decision records (ADR-001..009)
+- [`docs/DATA_PROVIDERS.md`](docs/DATA_PROVIDERS.md) — Frankfurter v2 & CoinGecko provider strategy and cache rules
+- [`docs/ANDROID.md`](docs/ANDROID.md) — Windows 11 Android build, debugging, APK & release signing guide
+- [`docs/STATUS.md`](docs/STATUS.md) — current implementation status
+- [`AGENTS.md`](AGENTS.md) — engineering rules and invariants
 
 ## Stack
-React + TypeScript + Vite + decimal.js-light + vite-plugin-pwa. Charts/tests are added progressively.
+- React 19 + TypeScript 5.9 + Vite 8
+- `decimal.js-light` (high-precision decimal math, display-only rounding)
+- `lightweight-charts` (lazy-loaded historical fiat charts)
+- `vite-plugin-pwa` / Workbox (offline app shell for Web/PWA)
+- Capacitor 8 (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/status-bar`, `@capacitor/splash-screen`)
+- Vitest (unit & regression test suite)
 
-## Local development
-Target runtime: Node.js 24 LTS.
+## Local development & verification
+Target runtime: Node.js 24 LTS (compatible with Node.js 22.14+ LTS) and npm 11.
 
-Commands:
-- `npm install`
-- `npm run dev`
-- `npm run typecheck`
-- `npm test`
-- `npm run build`
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
 
-## Hosting
-1. GitHub Pages — pilot/preview.
-2. ChatGPT Sites — second deployment after PWA/runtime validation.
-3. Later custom domain/production host as needed.
+For GitHub Pages preview build:
+```bash
+# Bash / Zsh:
+npm run build -- --mode pages
 
-## License
-No open-source license has been selected yet.
+# Windows PowerShell:
+npm run build '--' --mode pages
+```
+
+## Android APK build (Windows 11)
+See [`docs/ANDROID.md`](docs/ANDROID.md) for full details. Quick commands:
+```powershell
+npm run build
+npx cap sync android
+cd android
+.\gradlew.bat assembleDebug
+```
+Debug APK output: `android/app/build/outputs/apk/debug/app-debug.apk`.

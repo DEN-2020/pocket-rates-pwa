@@ -1,12 +1,15 @@
+import { Capacitor } from '@capacitor/core';
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useI18n } from '../shared/i18n';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
-export function PwaStatus() {
+function WebPwaStatus() {
+  const { t } = useI18n();
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(
     () => window.matchMedia('(display-mode: standalone)').matches
@@ -66,35 +69,53 @@ export function PwaStatus() {
       <div className="pwa-toast-copy">
         <strong>
           {needRefresh
-            ? 'Update available'
+            ? t.pwa.updateTitle
             : offlineReady
-              ? 'Ready offline'
-              : 'Install Pocket Rates'}
+              ? t.pwa.readyOfflineTitle
+              : t.pwa.installTitle}
         </strong>
         <span>
           {needRefresh
-            ? 'A newer version is ready.'
+            ? t.pwa.updateDesc
             : offlineReady
-              ? 'The app shell is cached for offline launch.'
-              : 'Add it to your home screen for faster access.'}
+              ? t.pwa.readyOfflineDesc
+              : t.pwa.installDesc}
         </span>
       </div>
 
       <div className="pwa-toast-actions">
         {needRefresh && (
           <button type="button" className="pwa-primary" onClick={() => void updateServiceWorker(true)}>
-            Update
+            {t.pwa.updateAction}
           </button>
         )}
         {!needRefresh && showInstall && (
           <button type="button" className="pwa-primary" onClick={() => void install()}>
-            Install
+            {t.pwa.installAction}
           </button>
         )}
         <button type="button" onClick={dismissStatus}>
-          Close
+          {t.pwa.closeAction}
         </button>
       </div>
     </aside>
   );
+}
+
+export function PwaStatus() {
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          void registration.unregister();
+        }
+      });
+    }
+  }, []);
+
+  if (Capacitor.isNativePlatform()) {
+    return null;
+  }
+
+  return <WebPwaStatus />;
 }

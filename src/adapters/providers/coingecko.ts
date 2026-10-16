@@ -3,6 +3,8 @@ import type { Asset } from '../../domain/assets/types';
 import type { QuoteSnapshot } from '../../domain/conversion/types';
 import { ProviderError } from './types';
 
+Decimal.set({ precision: 28, toExpNeg: -40, toExpPos: 40 });
+
 interface CoinGeckoPriceRow {
   usd?: number;
   last_updated_at?: number;
@@ -24,9 +26,11 @@ export class CoinGeckoKeylessProvider {
         reference: 'USD',
         rates: {},
         source: this.id,
+        domain: 'crypto',
         quoteType: 'market',
         sourceDate: '',
-        fetchedAt: new Date().toISOString()
+        fetchedAt: new Date().toISOString(),
+        stale: false
       };
     }
 
@@ -63,15 +67,21 @@ export class CoinGeckoKeylessProvider {
       }
     }
 
+    if (Object.keys(rates).length === 0) {
+      throw new ProviderError('CoinGecko returned no valid crypto prices.', this.id);
+    }
+
     return {
       reference: 'USD',
       rates,
       source: this.id,
+      domain: 'crypto',
       quoteType: 'market',
       sourceDate: latestTimestamp
         ? new Date(latestTimestamp * 1000).toISOString()
         : '',
-      fetchedAt: new Date().toISOString()
+      fetchedAt: new Date().toISOString(),
+      stale: false
     };
   }
 }

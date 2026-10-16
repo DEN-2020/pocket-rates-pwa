@@ -5,13 +5,14 @@ import { readHistoricalSeries, writeHistoricalSeries } from '../../adapters/stor
 import { assetCatalog } from '../../domain/assets/catalog';
 import { historyPeriods, resolveHistoryPeriod, type HistoryPeriod } from '../../domain/history/periods';
 import type { HistoricalSeries } from '../../domain/history/types';
+import { useI18n } from '../../shared/i18n';
 import { RefreshIcon, SwapIcon } from '../../shared/ui/icons';
 
 const RateChart = lazy(() => import('./RateChart'));
 const provider = new FrankfurterProvider();
 const fiatAssets = assetCatalog.filter((asset) => asset.kind === 'fiat');
 
-function formatRate(value: string | null): string {
+function formatRate(value: string | null, formatLocale: string): string {
   if (!value) return '—';
 
   try {
@@ -20,7 +21,7 @@ function formatRate(value: string | null): string {
 
     if (!Number.isFinite(numeric)) return decimal.toSignificantDigits(8).toString();
 
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(formatLocale, {
       maximumFractionDigits: Math.abs(numeric) < 1 ? 6 : 4
     }).format(numeric);
   } catch {
@@ -44,6 +45,7 @@ function initialPair(): { base: string; quote: string } {
 }
 
 export function ChartsScreen() {
+  const { formatLocale, t } = useI18n();
   const initial = initialPair();
   const [base, setBase] = useState(initial.base);
   const [quote, setQuote] = useState(initial.quote);
@@ -96,7 +98,7 @@ export function ChartsScreen() {
         });
       } catch (error) {
         if (!controller.signal.aborted && alive) {
-          console.error(error);
+          console.warn('Chart history network fetch failed.', error);
           setStatus(cached ? 'stale' : 'error');
         }
       }
@@ -161,7 +163,7 @@ export function ChartsScreen() {
       <header className="topbar">
         <div>
           <small>Pocket Rates</small>
-          <h1>Charts</h1>
+          <h1>{t.charts.title}</h1>
         </div>
         <div className="topbar-actions">
           <span className={`status status-${status}`} aria-label={`Chart data ${status}`} />
@@ -169,7 +171,7 @@ export function ChartsScreen() {
             className="icon-button refresh-button"
             type="button"
             onClick={() => setRefreshVersion((current) => current + 1)}
-            aria-label="Refresh chart data"
+            aria-label={t.charts.refreshAria}
             disabled={status === 'loading'}
           >
             <RefreshIcon />
@@ -177,9 +179,9 @@ export function ChartsScreen() {
         </div>
       </header>
 
-      <section className="pair-card" aria-label="Currency pair">
+      <section className="pair-card" aria-label={t.charts.pairAria}>
         <label>
-          <span>From</span>
+          <span>{t.charts.from}</span>
           <select value={base} onChange={(event) => changeBase(event.target.value)}>
             {fiatAssets.map((asset) => (
               <option value={asset.code} key={asset.id}>{asset.flag ? `${asset.flag} ` : ''}{asset.code}</option>
@@ -187,12 +189,12 @@ export function ChartsScreen() {
           </select>
         </label>
 
-        <button className="swap-button" type="button" onClick={swapPair} aria-label="Swap currencies">
+        <button className="swap-button" type="button" onClick={swapPair} aria-label={t.charts.swapAria}>
           <SwapIcon />
         </button>
 
         <label>
-          <span>To</span>
+          <span>{t.charts.to}</span>
           <select value={quote} onChange={(event) => changeQuote(event.target.value)}>
             {fiatAssets.map((asset) => (
               <option value={asset.code} key={asset.id}>{asset.flag ? `${asset.flag} ` : ''}{asset.code}</option>
@@ -201,7 +203,7 @@ export function ChartsScreen() {
         </label>
       </section>
 
-      <div className="period-strip" aria-label="Chart period">
+      <div className="period-strip" aria-label={t.charts.periodAria}>
         {historyPeriods.map((candidate) => (
           <button
             type="button"
@@ -209,7 +211,7 @@ export function ChartsScreen() {
             className={candidate === period ? 'is-selected' : ''}
             onClick={() => setPeriod(candidate)}
           >
-            {candidate.toUpperCase()}
+            {t.charts.periodLabels[candidate] ?? candidate.toUpperCase()}
           </button>
         ))}
       </div>
@@ -218,7 +220,7 @@ export function ChartsScreen() {
         <div className="chart-heading">
           <div>
             <small>1 {base}</small>
-            <strong>{formatRate(stats.current)} {quote}</strong>
+            <strong>{formatRate(stats.current, formatLocale)} {quote}</strong>
           </div>
           {stats.change !== null && (
             <span className={new Decimal(stats.change).isNegative() ? 'change-negative' : 'change-positive'}>
@@ -227,33 +229,33 @@ export function ChartsScreen() {
           )}
         </div>
 
-        {status === 'loading' && !series && <div className="chart-placeholder">Loading history…</div>}
-        {status === 'error' && <div className="chart-placeholder">Historical rates are unavailable right now.</div>}
+        {status === 'loading' && !series && <div className="chart-placeholder">{t.charts.loading}</div>}
+        {status === 'error' && <div className="chart-placeholder">{t.charts.error}</div>}
         {(status === 'ready' || status === 'stale') && series && series.points.length === 0 && (
-          <div className="chart-placeholder">No historical data for this pair and period.</div>
+          <div className="chart-placeholder">{t.charts.empty}</div>
         )}
         {(status === 'ready' || status === 'stale') && series && series.points.length > 0 && (
           <>
-            {status === 'stale' && <div className="cached-banner">Showing cached history while fresh data is unavailable.</div>}
-            <Suspense fallback={<div className="chart-placeholder">Loading chart…</div>}>
-              <RateChart points={series.points} />
+            {status === 'stale' && <div className="cached-banner">{t.charts.cachedBanner}</div>}
+            <Suspense fallback={<div className="chart-placeholder">{t.charts.loadingChart}</div>}>
+              <RateChart points={series.points} ariaLabel={t.charts.chartAria} />
             </Suspense>
           </>
         )}
 
         <div className="chart-stats">
-          <div><small>Low</small><strong>{formatRate(stats.min)}</strong></div>
-          <div><small>High</small><strong>{formatRate(stats.max)}</strong></div>
-          <div><small>Points</small><strong>{series?.points.length ?? '—'}</strong></div>
+          <div><small>{t.charts.low}</small><strong>{formatRate(stats.min, formatLocale)}</strong></div>
+          <div><small>{t.charts.high}</small><strong>{formatRate(stats.max, formatLocale)}</strong></div>
+          <div><small>{t.charts.points}</small><strong>{series?.points.length ?? '—'}</strong></div>
         </div>
 
         <p className="chart-meta">
           {series?.actualFrom && series.actualTo
-            ? `${series.actualFrom} → ${series.actualTo} · ${series.grouping} · ${series.source}`
-            : 'Frankfurter blended reference data'}
+            ? `${series.actualFrom} → ${series.actualTo} · ${t.charts.groupingLabels[series.grouping] ?? series.grouping} · Frankfurter`
+            : t.charts.defaultMeta}
         </p>
         <p className="chart-attribution">
-          Charting library by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a>.
+          {t.charts.attributionPrefix} <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a>.
         </p>
       </section>
     </main>

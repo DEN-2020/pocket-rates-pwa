@@ -2,15 +2,19 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { applyTheme, readThemePreference } from './app/theme';
+import { applyLocaleDocument, detectDefaultLocale, I18nProvider } from './shared/i18n';
 import './styles/global.css';
 
 applyTheme(readThemePreference());
+applyLocaleDocument(detectDefaultLocale());
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <I18nProvider>
+      <App />
+    </I18nProvider>
   </StrictMode>
 );

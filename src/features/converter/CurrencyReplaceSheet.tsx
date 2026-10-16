@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { assetCatalog } from '../../domain/assets/catalog';
 import type { Asset } from '../../domain/assets/types';
+import { getAssetDisplayName, matchesAssetQuery, useI18n } from '../../shared/i18n';
 import { CloseIcon } from '../../shared/ui/icons';
 
 interface CurrencyReplaceSheetProps {
@@ -16,25 +17,27 @@ export function CurrencyReplaceSheet({
   onClose,
   onChoose
 }: CurrencyReplaceSheetProps) {
+  const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const selectedIds = useMemo(
     () => new Set(selectedAssets.map((asset) => asset.id)),
     [selectedAssets]
   );
 
-  const normalizedQuery = query.trim().toLowerCase();
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const options = useMemo(() => {
     return assetCatalog.filter((asset) => {
       if (asset.id !== currentAsset.id && selectedIds.has(asset.id)) return false;
-      if (!normalizedQuery) return true;
-
-      return (
-        asset.code.toLowerCase().includes(normalizedQuery) ||
-        asset.name.toLowerCase().includes(normalizedQuery)
-      );
+      return matchesAssetQuery(asset, query);
     });
-  }, [currentAsset.id, normalizedQuery, selectedIds]);
+  }, [currentAsset.id, query, selectedIds]);
 
   return (
     <div
@@ -52,28 +55,27 @@ export function CurrencyReplaceSheet({
       >
         <header className="sheet-header">
           <div>
-            <small>Replace {currentAsset.code}</small>
-            <h2 id="replace-currency-title">Choose currency</h2>
+            <small>{t.converter.replace.subtitle(currentAsset.code)}</small>
+            <h2 id="replace-currency-title">{t.converter.replace.title}</h2>
           </div>
 
-          <button className="icon-button" type="button" onClick={onClose} aria-label="Close currency picker">
+          <button className="icon-button" type="button" onClick={onClose} aria-label={t.converter.replace.closeAria}>
             <CloseIcon />
           </button>
         </header>
 
         <label className="search-field">
-          <span className="sr-only">Search currency</span>
+          <span className="sr-only">{t.converter.replace.searchLabel}</span>
           <input
-            autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search currency"
+            placeholder={t.converter.replace.searchPlaceholder}
             autoComplete="off"
             inputMode="search"
           />
         </label>
 
-        <div className="available-assets replace-options" aria-label="Currency choices">
+        <div className="available-assets replace-options" aria-label={t.converter.replace.choicesAria}>
           {options.map((asset) => (
             <button
               className={`available-asset-row ${asset.id === currentAsset.id ? 'is-current' : ''}`}
@@ -84,9 +86,9 @@ export function CurrencyReplaceSheet({
               <span className="flag" aria-hidden="true">{asset.flag}</span>
               <span className="asset-label">
                 <strong>{asset.code}</strong>
-                <small>{asset.name}</small>
+                <small>{getAssetDisplayName(asset, locale)}</small>
               </span>
-              {asset.id === currentAsset.id && <span className="current-label">Current</span>}
+              {asset.id === currentAsset.id && <span className="current-label">{t.converter.replace.currentBadge}</span>}
             </button>
           ))}
         </div>

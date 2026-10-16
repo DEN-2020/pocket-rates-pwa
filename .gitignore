@@ -3,6 +3,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
@@ -11,3 +12,15 @@ test-results/
 .DS_Store
 Thumbs.db
 *.log
+
+# Android / Gradle / Release signing secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+keystore.properties
+*.apk
+*.aab
+*.jks
+*.keystore

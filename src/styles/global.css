@@ -1525,3 +1525,23 @@ a:focus-visible {
     width: 27px;
   }
 }
+
+.language-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.currency-row,
+.currency-drag-handle,
+.calculator,
+.bottom-nav {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@supports (height: 100dvh) {
+  .converter-screen {
+    height: 100dvh;
+  }
+}
+
