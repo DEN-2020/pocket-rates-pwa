@@ -7,6 +7,20 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: mode === 'pages' ? `/${repositoryName}/` : '/',
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+      strictPort: true,
+      hmr: {
+        host: '127.0.0.1',
+        port: 5173
+      }
+    },
+    preview: {
+      host: '127.0.0.1',
+      port: 4173,
+      strictPort: true
+    },
     plugins: [
       react(),
       VitePWA({

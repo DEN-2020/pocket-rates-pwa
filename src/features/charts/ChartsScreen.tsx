@@ -6,6 +6,7 @@ import { assetCatalog } from '../../domain/assets/catalog';
 import { historyPeriods, resolveHistoryPeriod, type HistoryPeriod } from '../../domain/history/periods';
 import type { HistoricalSeries } from '../../domain/history/types';
 import { useI18n } from '../../shared/i18n';
+import { AssetIcon } from '../../shared/ui/AssetIcon';
 import { RefreshIcon, SwapIcon } from '../../shared/ui/icons';
 
 const RateChart = lazy(() => import('./RateChart'));
@@ -158,6 +159,9 @@ export function ChartsScreen() {
     setQuote(next);
   };
 
+  const baseAsset = fiatAssets.find((asset) => asset.code === base) ?? fiatAssets[0];
+  const quoteAsset = fiatAssets.find((asset) => asset.code === quote) ?? fiatAssets[1];
+
   return (
     <main className="screen chart-screen compact-data-screen">
       <header className="topbar">
@@ -166,7 +170,7 @@ export function ChartsScreen() {
           <h1>{t.charts.title}</h1>
         </div>
         <div className="topbar-actions">
-          <span className={`status status-${status}`} aria-label={`Chart data ${status}`} />
+          <span className={`status status-${status}`} role="status" aria-label={`Chart data ${status}`} />
           <button
             className="icon-button refresh-button"
             type="button"
@@ -182,11 +186,16 @@ export function ChartsScreen() {
       <section className="pair-card" aria-label={t.charts.pairAria}>
         <label>
           <span>{t.charts.from}</span>
-          <select value={base} onChange={(event) => changeBase(event.target.value)}>
-            {fiatAssets.map((asset) => (
-              <option value={asset.code} key={asset.id}>{asset.flag ? `${asset.flag} ` : ''}{asset.code}</option>
-            ))}
-          </select>
+          <div className="pair-select-box">
+            {baseAsset && <AssetIcon asset={baseAsset} className="is-compact" />}
+            <select value={base} onChange={(event) => changeBase(event.target.value)}>
+              {fiatAssets.map((asset) => (
+                <option value={asset.code} key={asset.id}>
+                  {asset.code}
+                </option>
+              ))}
+            </select>
+          </div>
         </label>
 
         <button className="swap-button" type="button" onClick={swapPair} aria-label={t.charts.swapAria}>
@@ -195,11 +204,16 @@ export function ChartsScreen() {
 
         <label>
           <span>{t.charts.to}</span>
-          <select value={quote} onChange={(event) => changeQuote(event.target.value)}>
-            {fiatAssets.map((asset) => (
-              <option value={asset.code} key={asset.id}>{asset.flag ? `${asset.flag} ` : ''}{asset.code}</option>
-            ))}
-          </select>
+          <div className="pair-select-box">
+            {quoteAsset && <AssetIcon asset={quoteAsset} className="is-compact" />}
+            <select value={quote} onChange={(event) => changeQuote(event.target.value)}>
+              {fiatAssets.map((asset) => (
+                <option value={asset.code} key={asset.id}>
+                  {asset.code}
+                </option>
+              ))}
+            </select>
+          </div>
         </label>
       </section>
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { assetCatalog } from '../../domain/assets/catalog';
 import type { Asset } from '../../domain/assets/types';
 import { getAssetDisplayName, matchesAssetQuery, useI18n } from '../../shared/i18n';
+import { AssetIcon } from '../../shared/ui/AssetIcon';
 import { CloseIcon } from '../../shared/ui/icons';
 
 interface CurrencyReplaceSheetProps {
@@ -83,7 +84,7 @@ export function CurrencyReplaceSheet({
               key={asset.id}
               onClick={() => onChoose(asset)}
             >
-              <span className="flag" aria-hidden="true">{asset.flag}</span>
+              <AssetIcon asset={asset} />
               <span className="asset-label">
                 <strong>{asset.code}</strong>
                 <small>{getAssetDisplayName(asset, locale)}</small>

@@ -4,6 +4,7 @@ import { readPreference, writePreference } from '../../adapters/storage/preferen
 import { assetCatalog } from '../../domain/assets/catalog';
 import { convertWithCustomRate } from '../../domain/customRates/convertCustomRate';
 import { useI18n } from '../../shared/i18n';
+import { AssetIcon } from '../../shared/ui/AssetIcon';
 import { SwapIcon } from '../../shared/ui/icons';
 
 Decimal.set({ precision: 28, toExpNeg: -40, toExpPos: 40 });
@@ -149,6 +150,9 @@ export function CustomRateScreen() {
     setQuote(next);
   };
 
+  const baseAsset = fiatAssets.find((asset) => asset.code === base) ?? fiatAssets[0];
+  const quoteAsset = fiatAssets.find((asset) => asset.code === quote) ?? fiatAssets[1];
+
   return (
     <main className="screen custom-rate-screen">
       <header className="topbar">
@@ -162,11 +166,16 @@ export function CustomRateScreen() {
         <div className="custom-pair-row">
           <label>
             <span>{t.customRate.from}</span>
-            <select value={base} onChange={(event) => changeBase(event.target.value)}>
-              {fiatAssets.map((asset) => (
-                <option key={asset.id} value={asset.code}>{asset.flag ? `${asset.flag} ` : ''}{asset.code}</option>
-              ))}
-            </select>
+            <div className="pair-select-box">
+              {baseAsset && <AssetIcon asset={baseAsset} className="is-compact" />}
+              <select value={base} onChange={(event) => changeBase(event.target.value)}>
+                {fiatAssets.map((asset) => (
+                  <option key={asset.id} value={asset.code}>
+                    {asset.code}
+                  </option>
+                ))}
+              </select>
+            </div>
           </label>
 
           <button className="swap-button" type="button" onClick={swap} aria-label={t.customRate.swapAria}>
@@ -175,11 +184,16 @@ export function CustomRateScreen() {
 
           <label>
             <span>{t.customRate.to}</span>
-            <select value={quote} onChange={(event) => changeQuote(event.target.value)}>
-              {fiatAssets.map((asset) => (
-                <option key={asset.id} value={asset.code}>{asset.flag ? `${asset.flag} ` : ''}{asset.code}</option>
-              ))}
-            </select>
+            <div className="pair-select-box">
+              {quoteAsset && <AssetIcon asset={quoteAsset} className="is-compact" />}
+              <select value={quote} onChange={(event) => changeQuote(event.target.value)}>
+                {fiatAssets.map((asset) => (
+                  <option key={asset.id} value={asset.code}>
+                    {asset.code}
+                  </option>
+                ))}
+              </select>
+            </div>
           </label>
         </div>
 

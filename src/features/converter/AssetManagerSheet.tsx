@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { assetCatalog } from '../../domain/assets/catalog';
 import type { Asset } from '../../domain/assets/types';
 import { getAssetDisplayName, matchesAssetQuery, useI18n } from '../../shared/i18n';
+import { AssetIcon } from '../../shared/ui/AssetIcon';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -69,7 +70,7 @@ export function AssetManagerSheet({
         <div className="selected-assets" aria-label={t.converter.manager.selectedAria}>
           {selectedAssets.map((asset, index) => (
             <div className="selected-asset-row" key={asset.id}>
-              <span className="flag" aria-hidden="true">{asset.flag}</span>
+              <AssetIcon asset={asset} />
               <span className="asset-label">
                 <strong>{asset.code}</strong>
                 <small>{getAssetDisplayName(asset, locale)}</small>
@@ -127,7 +128,7 @@ export function AssetManagerSheet({
               key={asset.id}
               onClick={() => onAdd(asset)}
             >
-              <span className="flag" aria-hidden="true">{asset.flag}</span>
+              <AssetIcon asset={asset} />
               <span className="asset-label">
                 <strong>{asset.code}</strong>
                 <small>{getAssetDisplayName(asset, locale)}</small>

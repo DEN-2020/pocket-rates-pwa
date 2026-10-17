@@ -8,11 +8,13 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc -b && vite build",
     "build:pages": "tsc -b && vite build --mode pages",
     "cap:sync": "cap sync android",
-    "preview": "vite preview",
+    "live:ldplayer": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/ldplayer-live-reload.ps1",
+    "live:ldplayer:apk": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/ldplayer-live-reload.ps1 -BuildApk",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run"
   },

@@ -22,6 +22,7 @@ import {
   useI18n,
   type Translations
 } from '../../shared/i18n';
+import { AssetIcon } from '../../shared/ui/AssetIcon';
 import { ChartIcon, GripIcon, PlusIcon, RefreshIcon } from '../../shared/ui/icons';
 import { AssetManagerSheet } from './AssetManagerSheet';
 import { CalculatorKeypad } from './CalculatorKeypad';
@@ -649,7 +650,7 @@ export function ConverterScreen() {
         </div>
 
         <div className="topbar-actions">
-          <span className={`status status-${status}`} aria-label={`Rates ${status}`} />
+          <span className={`status status-${status}`} role="status" aria-label={`Rates ${status}`} />
           <button
             className="icon-button refresh-button"
             type="button"
@@ -712,10 +713,10 @@ export function ConverterScreen() {
                   className="currency-select"
                   type="button"
                   onClick={() => setReplacingAssetId(asset.id)}
-                  aria-label={t.converter.changeCurrencyAria(asset.code)}
+                  title={t.converter.changeCurrencyAria(asset.code)}
                 >
-                  <span className="flag" aria-hidden="true">{asset.flag}</span>
-                  <span>
+                  <AssetIcon asset={asset} />
+                  <span className="currency-select-text">
                     <strong>{asset.code}</strong>
                     <small>{localizedName}</small>
                   </span>
@@ -731,8 +732,10 @@ export function ConverterScreen() {
                     }}
                     aria-label={t.converter.editAmountAria(asset.code, expression)}
                   >
-                    <span className="editable-value">{expression}</span>
-                    <span className="edit-hint" aria-hidden="true">{t.converter.tapAmountHint}</span>
+                    <span className="editable-value-wrap">
+                      <span className="editable-value">{expression}</span>
+                      <span className="editable-caret" aria-hidden="true" />
+                    </span>
                   </button>
                 ) : (
                   <button

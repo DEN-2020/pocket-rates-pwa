@@ -1,5 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+declare const process: { env: Record<string, string | undefined> };
+
+const isLiveReload = process.env.CAP_LIVE_RELOAD === 'true';
+const devServerUrl = process.env.CAP_DEV_SERVER_URL ?? 'http://127.0.0.1:5173';
+
 const config: CapacitorConfig = {
   appId: 'com.den2020.pocketrates',
   appName: 'Pocket Rates',
@@ -8,11 +13,17 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
     captureInput: true,
-    webContentsDebuggingEnabled: false
+    webContentsDebuggingEnabled: isLiveReload
   },
-  server: {
-    androidScheme: 'https'
-  },
+  server: isLiveReload
+    ? {
+        url: devServerUrl,
+        cleartext: true,
+        androidScheme: 'https'
+      }
+    : {
+        androidScheme: 'https'
+      },
   plugins: {
     SplashScreen: {
       launchShowDuration: 1200,
